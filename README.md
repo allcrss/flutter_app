@@ -21,7 +21,7 @@ flutter run -d chrome \
   --dart-define=FIREBASE_SENDER_ID=...
 ```
 
-Или впиши значения по умолчанию прямо в `lib/main.dart`.
+Значения по умолчанию также заданы прямо в `lib/main.dart`.
 
 ## Что включить в консоли Firebase
 
@@ -32,7 +32,7 @@ flutter run -d chrome \
 
 - Приложение при старте просит разрешение, подписывается на топик `news` и
   показывает локальное уведомление при входящем сообщении (flutter_local_notifications).
-- Для Android 13+ добавь в `android/app/src/main/AndroidManifest.xml`:
+- Для Android 13+ требуется разрешение в `android/app/src/main/AndroidManifest.xml`:
   `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`
 - Отправка тестового пуша — см. `../push-node/` (Node.js + service account key).
 
