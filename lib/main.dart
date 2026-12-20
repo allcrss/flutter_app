@@ -45,27 +45,27 @@ Future<void> _initPush() async {
 /// иначе возьмутся значения по умолчанию (вставь свои в консоль Firebase).
 const firebaseApiKey = String.fromEnvironment(
   'FIREBASE_API_KEY',
-  defaultValue: 'ВСТАВЬ_API_KEY',
+  defaultValue: 'AIzaSyBqJARnQ2N_29kxWVn_ACVOQTvfW7I-Rlo',
 );
 const firebaseAppId = String.fromEnvironment(
   'FIREBASE_APP_ID',
-  defaultValue: 'ВСТАВЬ_APP_ID',
+  defaultValue: '1:1032072001416:web:2e00cc4d1be97f9eaf2c3d',
 );
 const firebaseProjectId = String.fromEnvironment(
   'FIREBASE_PROJECT_ID',
-  defaultValue: 'ВСТАВЬ_PROJECT_ID',
+  defaultValue: 'clge-74387',
 );
 const firebaseAuthDomain = String.fromEnvironment(
   'FIREBASE_AUTH_DOMAIN',
-  defaultValue: 'ВСТАВЬ_PROJECT_ID.firebaseapp.com',
+  defaultValue: 'clge-74387.firebaseapp.com',
 );
 const firebaseStorageBucket = String.fromEnvironment(
   'FIREBASE_STORAGE_BUCKET',
-  defaultValue: 'ВСТАВЬ_PROJECT_ID.appspot.com',
+  defaultValue: 'clge-74387.firebasestorage.app',
 );
 const firebaseSenderId = String.fromEnvironment(
   'FIREBASE_SENDER_ID',
-  defaultValue: '000000000000',
+  defaultValue: '1032072001416',
 );
 
 Future<void> main() async {
