@@ -1,4 +1,6 @@
-// Проверяет новые регистрации в signup_events и шлёт пуш админам (топик admins).
+// Проверяет новые регистрации в signup_events и шлёт пуш админам.
+// Доставка: напрямую по токенам браузеров (push_tokens/{adminEmail}) +
+// топик 'admins' для Android-приложения.
 // Запускается по cron в GitHub Actions или вручную: node scripts/check-signups.js
 // Ключ сервис-аккаунта: env FIREBASE_SERVICE_ACCOUNT (JSON) или файл рядом.
 // Без ключа просто молча выходит (чтобы CI не падал до настройки секрета).
@@ -58,6 +60,25 @@ async function accessToken() {
   return j.access_token;
 }
 
+async function runQuery(collection, filters) {
+  const res = await fetch(
+    `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery?key=${API_KEY}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: collection }],
+          ...(filters ? { where: filters } : {}),
+          limit: 20,
+        },
+      }),
+    },
+  );
+  const rows = await res.json();
+  return (Array.isArray(rows) ? rows : []).filter((r) => r.document);
+}
+
 async function getLastCheck() {
   const res = await fetch(`${DB}/cron_state/last?key=${API_KEY}`);
   if (!res.ok) return new Date().toISOString();
@@ -74,58 +95,66 @@ async function setLastCheck(ts) {
 }
 
 async function newSignups(after) {
-  const res = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery?key=${API_KEY}`,
+  const rows = await runQuery(
+    'signup_events',
     {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        structuredQuery: {
-          from: [{ collectionId: 'signup_events' }],
-          where: {
-            fieldFilter: {
-              field: { fieldPath: 'createdAt' },
-              op: 'GREATER_THAN',
-              value: { timestampValue: after },
-            },
-          },
-          orderBy: [
-            { field: { fieldPath: 'createdAt' }, direction: 'ASCENDING' },
-          ],
-          limit: 20,
-        },
-      }),
+      fieldFilter: {
+        field: { fieldPath: 'createdAt' },
+        op: 'GREATER_THAN',
+        value: { timestampValue: after },
+      },
     },
   );
-  const rows = await res.json();
-  return (Array.isArray(rows) ? rows : [])
-    .filter((r) => r.document)
-    .map((r) => ({
-      email: r.document.fields?.email?.stringValue,
-      source: r.document.fields?.source?.stringValue,
-    }));
+  return rows.map((r) => ({
+    email: r.document.fields?.email?.stringValue,
+    source: r.document.fields?.source?.stringValue,
+  }));
 }
 
-async function sendPush(title, body) {
-  const token = await accessToken();
-  const res = await fetch(
-    `https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`,
-    {
+// токены браузеров админов: push_tokens/{email}
+async function adminTokens() {
+  const admRows = await runQuery('admins');
+  const tokens = [];
+  for (const row of admRows) {
+    const email = row.document.fields?.email?.stringValue;
+    if (!email) continue;
+    const res = await fetch(
+      `${DB}/push_tokens/${encodeURIComponent(email)}?key=${API_KEY}`,
+    );
+    if (!res.ok) continue;
+    const j = await res.json();
+    const t = j?.fields?.token?.stringValue;
+    if (t) tokens.push(t);
+  }
+  return tokens;
+}
+
+async function sendMessages(tokens, title, body) {
+  const at = await accessToken();
+  const notif = { title, body };
+  const sends = tokens.map((token) =>
+    fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${at}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        message: {
-          topic: 'admins',
-          notification: { title, body },
-          webpush: { notification: { title, body } },
-        },
-      }),
-    },
+      body: JSON.stringify({ message: { token, notification: notif, webpush: { notification: notif } } }),
+    }),
   );
-  return res.ok;
+  // топик для Android-приложения (подписывается нативно)
+  sends.push(
+    fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${at}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message: { topic: 'admins', notification: notif } }),
+    }),
+  );
+  const results = await Promise.all(sends);
+  return results.filter((r) => r.ok).length;
 }
 
 (async () => {
@@ -141,12 +170,14 @@ async function sendPush(title, body) {
     await setLastCheck(now);
     return;
   }
-  let ok = 0;
-  for (const ev of events) {
-    if (await sendPush('Новая регистрация', `${ev.email} (${ev.source})`)) ok++;
-  }
+  const tokens = await adminTokens();
+  const ok = await sendMessages(
+    tokens,
+    'Новая регистрация',
+    events.map((e) => `${e.email} (${e.source})`).join('; '),
+  );
   await setLastCheck(now);
-  console.log(`отправлено пушей: ${ok} из ${events.length}`);
+  console.log(`доставлено адресатов: ${ok} (токенов браузеров: ${tokens.length})`);
 })().catch((e) => {
   console.error('ошибка:', e.message || e);
   process.exitCode = 1;
