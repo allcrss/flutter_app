@@ -91,7 +91,18 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Учебное приложение',
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      // зелёно-чёрная тема, как на сайте
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.green,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFF000000),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0C110D),
+        ),
+      ),
       home: const AuthGate(),
     );
   }
@@ -108,7 +119,7 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         final user = snapshot.data;
-        return user == null ? const AuthScreen() : const HomeScreen();
+        return user == null ? const AuthScreen() : const WelcomeScreen();
       },
     );
   }

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'profile_screen.dart';
+import 'garden_screen.dart';
 
 class _HomeData {
   final List<Map<String, dynamic>> rows;
@@ -110,6 +111,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Пользователи'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.local_florist),
+            tooltip: 'Мой цветочек',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const GardenScreen()),
+              );
+            },
+          ),
           // НАВИГАЦИЯ ЧЕРЕЗ NAVIGATOR
           IconButton(
             icon: const Icon(Icons.person),
