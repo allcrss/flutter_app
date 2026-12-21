@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'welcome_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -22,6 +23,18 @@ Future<void> _initPush() async {
     final messaging = FirebaseMessaging.instance;
     await messaging.requestPermission();
     await messaging.subscribeToTopic('news');
+    // код устройства сохраняем в БД, как и на сайте
+    final token = await messaging.getToken();
+    if (token != null) {
+      await FirebaseFirestore.instance
+          .collection('push_tokens')
+          .doc(token)
+          .set({
+        'token': token,
+        'platform': 'android',
+        'email': FirebaseAuth.instance.currentUser?.email,
+      });
+    }
     FirebaseMessaging.onMessage.listen((message) {
       _localNotifications.show(
         0,
