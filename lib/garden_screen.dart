@@ -81,9 +81,9 @@ class _GardenScreenState extends State<GardenScreen> {
     await _load();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        Text(stage >= _stages.length - 1
+        SnackBar(content: Text(stage >= _stages.length - 1
             ? 'Цветок расцвёл! $flower 🎉'
-            : 'Спасибо! Цветок растёт: стадия $stage 🌱'),
+            : 'Спасибо! Цветок растёт: стадия $stage 🌱')),
       );
     }
   }
