@@ -3,6 +3,8 @@ name: Flutter Web to Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'counts/**' # пуши счётчика не пересобирают web
   workflow_dispatch:
 
 permissions:

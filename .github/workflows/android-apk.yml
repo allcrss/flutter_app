@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'counts/**' # пуши счётчика не пересобирают APK
   workflow_dispatch:
 
 jobs:
