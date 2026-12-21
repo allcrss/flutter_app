@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'floral.dart';
+
 /// Цветы, которые могут «вырасти» у пользователя.
 const List<String> _flowers = ['🌷', '🌹', '🌻', '🪻', '🌼'];
 
@@ -103,7 +105,9 @@ class _GardenScreenState extends State<GardenScreen> {
       appBar: AppBar(title: const Text('Мой цветочек 🌷')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+          : Container(
+              decoration: floralBg,
+              child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
@@ -200,6 +204,7 @@ class _GardenScreenState extends State<GardenScreen> {
                   ),
                 ],
               ),
+            ),
             ),
     );
   }

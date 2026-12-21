@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
 import 'garden_screen.dart';
+import 'floral.dart';
 import 'profile_screen.dart';
 
 /// Экран-приветствие после входа: аватар-инициал, роль, живой счётчик
@@ -36,13 +37,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.8),
-            radius: 1.3,
-            colors: [Color(0xFF0A2E1A), Color(0xFF000000)],
-          ),
-        ),
+        decoration: floralBg,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(

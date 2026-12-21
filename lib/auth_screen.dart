@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'floral.dart';
+
 /// Экран авторизации: email/password + вход через Google и GitHub.
 ///
 /// Google на Android — через google_sign_in (нужен SHA-1 в консоли Firebase),
@@ -104,7 +106,9 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Авторизация')),
-      body: Center(
+      body: Container(
+        decoration: floralBg,
+        child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -171,6 +175,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

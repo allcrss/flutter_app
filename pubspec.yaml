@@ -25,3 +25,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/loading.gif
+    - assets/floral_bg.png
