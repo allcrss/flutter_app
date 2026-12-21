@@ -91,16 +91,16 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Учебное приложение',
-      // зелёно-чёрная тема, как на сайте
+      // тёплая «рукописная» тема, как на сайте: охра + чёрный
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
+          seedColor: Color(0xFFC9973F),
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF000000),
+        scaffoldBackgroundColor: const Color(0xFF0D0B08),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0C110D),
+          backgroundColor: Color(0xFF14100B),
         ),
       ),
       home: const AuthGate(),

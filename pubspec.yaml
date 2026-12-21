@@ -25,4 +25,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/loading.gif
-    - assets/floral_bg.png
+    - assets/header.jpg
+    - assets/sword-bg.jpg
+    - assets/icon.png

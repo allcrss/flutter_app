@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
 import 'garden_screen.dart';
-import 'floral.dart';
+import 'bg.dart';
 import 'profile_screen.dart';
 
 /// Экран-приветствие после входа: аватар-инициал, роль, живой счётчик
@@ -33,11 +33,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final user = FirebaseAuth.instance.currentUser;
     final name = user?.displayName ??
         (user?.email ?? 'гость').split('@').first;
-    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
 
     return Scaffold(
       body: Container(
-        decoration: floralBg,
+        decoration: bgDeco,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -53,34 +52,19 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // аватар с инициалом и зелёным свечением
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF16A34A), Color(0xFF4ADE80)],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF22C55E).withValues(alpha: 0.45),
-                            blurRadius: 32,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          initial,
-                          style: const TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF041008),
-                          ),
-                        ),
+                    // шапка-иллюстрация
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/header.jpg',
+                        height: 140,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
                       ),
                     ),
+                    const SizedBox(height: 20),
+                    // аватар — пользовательская иконка
+                    Image.asset('assets/icon.png', width: 96, height: 96),
                     const SizedBox(height: 20),
                     Text(
                       'Привет, $name! 👋',
@@ -88,7 +72,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFEAFFF3),
+                        color: Color(0xFFF0E8D5),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -104,20 +88,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
                             color: admin
-                                ? const Color(0xFF0D2417)
-                                : const Color(0xFF1A1A1A),
+                                ? const Color(0xFF232A18)
+                                : const Color(0xFF17140F),
                             border: Border.all(
                               color: admin
-                                  ? const Color(0xFF22C55E).withValues(alpha: 0.35)
-                                  : const Color(0xFF333333),
+                                  ? const Color(0xFF7D8B62).withValues(alpha: 0.5)
+                                  : const Color(0xFF3A332A),
                             ),
                           ),
                           child: Text(
                             admin ? 'роль: admin ⚡' : 'роль: user',
                             style: TextStyle(
                               color: admin
-                                  ? const Color(0xFF4ADE80)
-                                  : const Color(0xFF9CA3AF),
+                                  ? const Color(0xFFB9C79A)
+                                  : const Color(0xFFA39A86),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -135,7 +119,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         return Text(
                           n == null ? '...' : 'В базе сейчас: $n',
                           style: const TextStyle(
-                            color: Color(0xFF8FA896),
+                            color: Color(0xFFA39A86),
                             fontSize: 15,
                           ),
                         );
@@ -144,8 +128,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     const SizedBox(height: 28),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF22C55E),
-                        foregroundColor: const Color(0xFF041008),
+                        backgroundColor: const Color(0xFFC9973F),
+                        foregroundColor: const Color(0xFF17130C),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 28,
                           vertical: 14,
@@ -168,11 +152,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       },
                       icon: const Icon(
                         Icons.person,
-                        color: Color(0xFF4ADE80),
+                        color: Color(0xFFE0B568),
                       ),
                       label: const Text(
                         'Профиль',
-                        style: TextStyle(color: Color(0xFF4ADE80)),
+                        style: TextStyle(color: Color(0xFFE0B568)),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -184,11 +168,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       },
                       icon: const Icon(
                         Icons.local_florist,
-                        color: Color(0xFF4ADE80),
+                        color: Color(0xFFE0B568),
                       ),
                       label: const Text(
                         'Мой цветочек 🌷',
-                        style: TextStyle(color: Color(0xFF4ADE80)),
+                        style: TextStyle(color: Color(0xFFE0B568)),
                       ),
                     ),
                   ],

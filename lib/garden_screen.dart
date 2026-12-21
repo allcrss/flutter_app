@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'floral.dart';
+import 'bg.dart';
 
 /// Цветы, которые могут «вырасти» у пользователя.
 const List<String> _flowers = ['🌷', '🌹', '🌻', '🪻', '🌼'];
@@ -106,7 +106,7 @@ class _GardenScreenState extends State<GardenScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Container(
-              decoration: floralBg,
+              decoration: bgDeco,
               child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -140,15 +140,15 @@ class _GardenScreenState extends State<GardenScreen> {
                     child: LinearProgressIndicator(
                       value: stage < 0 ? 0 : (stage + 1) / _stages.length,
                       minHeight: 8,
-                      backgroundColor: const Color(0xFF1A1A1A),
-                      valueColor: const AlwaysStoppedAnimation(Color(0xFF22C55E)),
+                      backgroundColor: const Color(0xFF17140F),
+                      valueColor: const AlwaysStoppedAnimation(Color(0xFFC9973F)),
                     ),
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF22C55E),
-                      foregroundColor: const Color(0xFF041008),
+                      backgroundColor: const Color(0xFFC9973F),
+                      foregroundColor: const Color(0xFF17130C),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 28,
                         vertical: 14,
@@ -164,9 +164,9 @@ class _GardenScreenState extends State<GardenScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0C110D),
+                      color: const Color(0xFF16130D),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF1D2B20)),
+                      border: Border.all(color: const Color(0xFF3A332A)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,13 +175,13 @@ class _GardenScreenState extends State<GardenScreen> {
                           'Как ухаживать за цветами',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF4ADE80),
+                            color: Color(0xFFE0B568),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _tips[_tipIndex],
-                          style: const TextStyle(color: Color(0xFFE8F5E9)),
+                          style: const TextStyle(color: Color(0xFFE9E2D2)),
                         ),
                         Align(
                           alignment: Alignment.centerRight,
@@ -191,11 +191,11 @@ class _GardenScreenState extends State<GardenScreen> {
                             }),
                             icon: const Icon(
                               Icons.refresh,
-                              color: Color(0xFF4ADE80),
+                              color: Color(0xFFE0B568),
                             ),
                             label: const Text(
                               'Ещё совет',
-                              style: TextStyle(color: Color(0xFF4ADE80)),
+                              style: TextStyle(color: Color(0xFFE0B568)),
                             ),
                           ),
                         ),
