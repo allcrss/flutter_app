@@ -1,7 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'profile_screen.dart';
+
+class _HomeData {
+  final List<Map<String, dynamic>> rows;
+  final bool admin;
+  _HomeData(this.rows, this.admin);
+}
 
 /// Главный экран: список пользователей из Firestore (FutureBuilder + gif
 /// при загрузке), форма записи (add) и переход на профиль (Navigator).
@@ -15,6 +22,13 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
+  late Future<_HomeData> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
 
   /// ЧТЕНИЕ ИЗ FIRESTORE
   Future<List<Map<String, dynamic>>> _fetchUsers() async {
@@ -25,6 +39,47 @@ class _HomeScreenState extends State<HomeScreen> {
     return snap.docs
         .map((d) => {'id': d.id, ...Map<String, dynamic>.from(d.data())})
         .toList();
+  }
+
+  /// роль admin: документ в коллекции admins с id = email
+  Future<bool> _checkAdmin() async {
+    final email = FirebaseAuth.instance.currentUser?.email;
+    if (email == null) return false;
+    final doc = await FirebaseFirestore.instance
+        .collection('admins')
+        .doc(email)
+        .get();
+    return doc.exists;
+  }
+
+  Future<_HomeData> _load() async {
+    final rows = await _fetchUsers();
+    final admin = await _checkAdmin();
+    return _HomeData(rows, admin);
+  }
+
+  /// УДАЛЕНИЕ ЗАПИСИ (только для роли admin)
+  Future<void> _deleteUser(String id, String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Удалить запись?'),
+        content: Text(name),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Отмена'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await FirebaseFirestore.instance.collection('users').doc(id).delete();
+    if (mounted) setState(() => _future = _load());
   }
 
   /// ЗАПИСЬ В FIRESTORE
@@ -71,8 +126,8 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             // ЧТЕНИЕ ИЗ БД ЧЕРЕЗ FUTUREBUILDER, а пока грузится — gif
-            child: FutureBuilder<List<Map<String, dynamic>>>(
-              future: _fetchUsers(),
+            child: FutureBuilder<_HomeData>(
+              future: _future,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return Center(
@@ -86,7 +141,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (snapshot.hasError) {
                   return Center(child: Text('Ошибка: ${snapshot.error}'));
                 }
-                final rows = snapshot.data ?? [];
+                final rows = snapshot.data?.rows ?? [];
+                final isAdmin = snapshot.data?.admin ?? false;
                 if (rows.isEmpty) {
                   return const Center(child: Text('Пользователей пока нет'));
                 }
@@ -99,6 +155,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       leading: const Icon(Icons.account_circle),
                       title: Text(r['username']?.toString() ?? ''),
                       subtitle: Text('пароль: ${r['password'] ?? ''}'),
+                      trailing: isAdmin
+                          ? IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _deleteUser(
+                                r['id'].toString(),
+                                r['username']?.toString() ?? '',
+                              ),
+                            )
+                          : null,
                     );
                   },
                 );
