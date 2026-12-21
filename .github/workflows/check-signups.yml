@@ -1,0 +1,21 @@
+name: Check signups
+
+# каждые 5 минут ищем новые регистрации и шлём пуш админам (топик admins).
+# для отправки нужен секрет FIREBASE_SERVICE_ACCOUNT (JSON ключа сервис-аккаунта);
+# без секрета скрипт просто молча выходит.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/check-signups.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

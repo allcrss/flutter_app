@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
@@ -25,7 +26,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         .collection('admins')
         .doc(email)
         .get();
-    return doc.exists;
+    if (doc.exists) {
+      // админ получает пуши о новых регистрациях
+      await FirebaseMessaging.instance.subscribeToTopic('admins');
+      return true;
+    }
+    return false;
   }
 
   @override
